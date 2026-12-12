@@ -1,0 +1,10 @@
+{
+  "name": "AxxLauncher",
+  "short_name": "Axx",
+  "description": "The launcher that feels rich!",
+  "start_url": "/axxlauncher-site/",
+  "display": "standalone",
+  "background_color": "#07100b",
+  "theme_color": "#07100b",
+  "icons": []
+}
