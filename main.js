@@ -10,24 +10,31 @@
   syncHeader();
   window.addEventListener("scroll", syncHeader, { passive: true });
 
-  const reveals = document.querySelectorAll(".reveal");
+  let revealObserver = null;
 
-  if (reduced || !("IntersectionObserver" in window)) {
-    reveals.forEach((node) => node.classList.add("is-visible"));
-  } else {
-    const observer = new IntersectionObserver(
-      (entries) => {
-        entries.forEach((entry) => {
-          if (!entry.isIntersecting) return;
-          entry.target.classList.add("is-visible");
-          observer.unobserve(entry.target);
-        });
-      },
-      { rootMargin: "0px 0px -12% 0px", threshold: 0.08 }
-    );
+  const observeReveal = (node) => {
+    if (reduced || !("IntersectionObserver" in window)) {
+      node.classList.add("is-visible");
+      return;
+    }
 
-    reveals.forEach((node) => observer.observe(node));
-  }
+    if (!revealObserver) {
+      revealObserver = new IntersectionObserver(
+        (entries) => {
+          entries.forEach((entry) => {
+            if (!entry.isIntersecting) return;
+            entry.target.classList.add("is-visible");
+            revealObserver.unobserve(entry.target);
+          });
+        },
+        { rootMargin: "0px 0px -12% 0px", threshold: 0.08 }
+      );
+    }
+
+    revealObserver.observe(node);
+  };
+
+  document.querySelectorAll(".reveal").forEach(observeReveal);
 
   const stage = document.querySelector("[data-tilt]");
   const finePointer = window.matchMedia("(pointer: fine)").matches;
@@ -49,4 +56,185 @@
     stage.addEventListener("pointerleave", reset);
     stage.addEventListener("pointercancel", reset);
   }
+
+  const HOME_BASE = "https://vvproxyfan.github.io/axxlauncher-homes/";
+  const homesGrid = document.getElementById("homes-grid");
+  const homesCount = document.querySelector("[data-homes-count]");
+
+  const fallbackHomes = [
+    {
+      slug: "ledger",
+      title: "Ledger",
+      author: "Axx",
+      description:
+        "A tactile hardware-wallet home screen with an OLED app grid, a swinging cover, and six apps that feel like physical keys.",
+      tags: ["Device", "Monochrome", "Tactile"],
+      preview: "homes/ledger/preview.png",
+    },
+    {
+      slug: "starter",
+      title: "Axx Starter",
+      author: "Axx",
+      description:
+        "The quiet default: oversized type, four apps, a transparent wallpaper, and gestures that stay out of the way.",
+      tags: ["Minimal", "Type", "Starter"],
+      preview: "homes/starter/preview.png",
+    },
+  ];
+
+  const assetUrl = (path) =>
+    /^https?:\/\//i.test(path) ? path : HOME_BASE + path.replace(/^\/+/, "");
+
+  const makeHomeCard = (home) => {
+    const slug = encodeURIComponent(home.slug);
+    const href = `${HOME_BASE}#${slug}`;
+
+    const card = document.createElement("article");
+    card.className = "home-card reveal";
+
+    const preview = document.createElement("a");
+    preview.className = "home-preview";
+    preview.href = href;
+    preview.target = "_blank";
+    preview.rel = "noreferrer";
+    preview.setAttribute("aria-label", `Open ${home.title} in Axx Homes`);
+
+    const image = document.createElement("img");
+    image.src = assetUrl(home.preview);
+    image.alt = `${home.title} coded home screen`;
+    image.loading = "lazy";
+    image.decoding = "async";
+    preview.appendChild(image);
+
+    const info = document.createElement("div");
+    info.className = "home-info";
+
+    const topline = document.createElement("div");
+    topline.className = "home-topline";
+
+    const title = document.createElement("h3");
+    title.textContent = home.title;
+
+    const author = document.createElement("span");
+    author.className = "home-author";
+    author.textContent = `by ${home.author}`;
+    topline.append(title, author);
+
+    const description = document.createElement("p");
+    description.className = "home-description";
+    description.textContent = home.description;
+
+    const tags = document.createElement("ul");
+    tags.className = "home-tags";
+    home.tags.forEach((tag) => {
+      const item = document.createElement("li");
+      item.textContent = tag;
+      tags.appendChild(item);
+    });
+
+    const link = document.createElement("a");
+    link.className = "home-link";
+    link.href = href;
+    link.target = "_blank";
+    link.rel = "noreferrer";
+    link.textContent = "View home ↗";
+
+    info.append(topline, description, tags, link);
+    card.append(preview, info);
+    return card;
+  };
+
+  const renderHomes = (homes) => {
+    if (!homesGrid) return;
+    const cards = homes.map(makeHomeCard);
+    homesGrid.replaceChildren(...cards);
+    cards.forEach(observeReveal);
+    if (homesCount) {
+      homesCount.textContent = `${homes.length} ${homes.length === 1 ? "home" : "homes"} on the shelf`;
+    }
+  };
+
+  if (homesGrid) {
+    const source = homesGrid.dataset.homesSource;
+    fetch(source, { cache: "no-store" })
+      .then((response) => {
+        if (!response.ok) throw new Error(`HTTP ${response.status}`);
+        return response.json();
+      })
+      .then((data) => {
+        const homes = Array.isArray(data.homes) ? data.homes : [];
+        if (!homes.length) throw new Error("No homes found");
+        renderHomes(homes);
+      })
+      .catch(() => renderHomes(fallbackHomes));
+  }
+
+  const setText = (selector, value) => {
+    const node = document.querySelector(selector);
+    if (node) node.textContent = value;
+  };
+
+  const formatDate = (value) => {
+    const date = new Date(value);
+    if (Number.isNaN(date.getTime())) return value;
+    return date.toLocaleDateString("en-GB", {
+      day: "2-digit",
+      month: "short",
+      year: "numeric",
+    });
+  };
+
+  const formatSize = (bytes) => `${(bytes / 1024 / 1024).toFixed(2)} MB APK`;
+
+  fetch("https://api.github.com/repos/vvproxyfan/axxlauncher/releases/latest", {
+    headers: { Accept: "application/vnd.github+json" },
+  })
+    .then((response) => {
+      if (!response.ok) throw new Error(`HTTP ${response.status}`);
+      return response.json();
+    })
+    .then((release) => {
+      if (release.tag_name) setText("[data-release-version]", release.tag_name);
+      if (release.published_at) {
+        setText("[data-release-date]", formatDate(release.published_at));
+      }
+      if (release.html_url) {
+        const notes = document.querySelector("[data-release-notes]");
+        if (notes) notes.href = release.html_url;
+      }
+
+      const apk = (release.assets || []).find((asset) => /\.apk$/i.test(asset.name));
+      if (apk) {
+        if (apk.size) setText("[data-release-size]", formatSize(apk.size));
+        if (apk.digest) {
+          setText("[data-release-sha]", apk.digest.replace(/^sha256:/i, ""));
+        }
+        const download = document.querySelector("[data-release-download]");
+        if (download && apk.browser_download_url) {
+          download.href = apk.browser_download_url;
+        }
+      }
+
+      const bodyLines = (release.body || "")
+        .split(/\r?\n/)
+        .map((line) => line.trim())
+        .filter(Boolean);
+      const summary = bodyLines.find((line) => !line.startsWith("- "));
+      if (summary) setText("[data-release-summary]", summary);
+
+      const bullets = bodyLines.filter((line) => line.startsWith("- "));
+      if (bullets.length) {
+        const list = document.querySelector("[data-release-list]");
+        if (list) {
+          list.replaceChildren(
+            ...bullets.map((line) => {
+              const item = document.createElement("li");
+              item.textContent = line.slice(2);
+              return item;
+            })
+          );
+        }
+      }
+    })
+    .catch(() => {});
 })();

@@ -16,7 +16,7 @@
   <link rel="canonical" href="https://vvproxyfan.github.io/axxlauncher-site/">
   <link rel="manifest" href="site.webmanifest">
   <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%2307100b'/%3E%3Cpath d='M18 46 32 18l14 28h-7l-3-7H27l-3 7h-6Zm11-13h6l-3-7-3 7Z' fill='%23b9ff7a'/%3E%3C/svg%3E">
-  <link rel="stylesheet" href="styles.css">
+  <link rel="stylesheet" href="styles.css?v=20261214">
 </head>
 <body>
   <a class="skip" href="#main">Skip to content</a>
@@ -33,8 +33,8 @@
     <nav class="site-nav" aria-label="Primary">
       <a href="#features">Features</a>
       <a href="#coded">Coded home</a>
-      <a href="https://vvproxyfan.github.io/axxlauncher-homes/">Homes</a>
-      <a href="#install">Install</a>
+      <a href="#homes">Homes</a>
+      <a href="#install">Releases</a>
       <a href="https://github.com/vvproxyfan/axxlauncher" target="_blank" rel="noreferrer">GitHub</a>
     </nav>
     <div class="header-actions">
@@ -206,9 +206,41 @@
       </div>
     </section>
 
+    <section class="section homes-section" id="homes">
+      <div class="section-intro reveal">
+        <p class="eyebrow">03 · Community</p>
+        <h2>A shelf of<br><em>coded homes.</em></h2>
+        <p>
+          Axx Homes is the public gallery. Open a home, download the single HTML
+          file, and paste it into AxxLauncher. Then make it yours.
+        </p>
+      </div>
+      <div
+        class="homes-grid"
+        id="homes-grid"
+        data-homes-source="https://vvproxyfan.github.io/axxlauncher-homes/homes.json"
+        aria-live="polite"
+      >
+        <noscript>
+          <p class="homes-empty">Enable JavaScript to see the latest homes, or
+            <a href="https://vvproxyfan.github.io/axxlauncher-homes/">browse Axx Homes</a>.
+          </p>
+        </noscript>
+      </div>
+      <div class="homes-foot reveal">
+        <a class="primary-button" href="https://vvproxyfan.github.io/axxlauncher-homes/">
+          Browse all homes <span class="arrow" aria-hidden="true">→</span>
+        </a>
+        <a class="text-button" href="https://github.com/vvproxyfan/axxlauncher-homes/issues/new?template=submit-home.yml" target="_blank" rel="noreferrer">
+          Share yours
+        </a>
+        <span class="homes-count" data-homes-count>2 homes on the shelf</span>
+      </div>
+    </section>
+
     <section class="section details-section">
       <div class="section-intro reveal">
-        <p class="eyebrow">03 · The details</p>
+        <p class="eyebrow">04 · The details</p>
         <h2>Rich is not more.<br><em>It's better chosen.</em></h2>
       </div>
       <div class="detail-grid">
@@ -230,24 +262,53 @@
       </div>
     </section>
 
-    <section class="install-section" id="install">
+    <section class="install-section release-section" id="install">
       <div class="install-inner">
-        <div class="install-copy reveal">
-          <p class="eyebrow">04 · Install</p>
-          <h2>Give your home screen<br><em>a little more taste.</em></h2>
+        <div class="release-copy reveal">
+          <p class="eyebrow">05 · Release hub</p>
+          <h2>Latest build.<br><em>No mystery.</em></h2>
           <p>
-            Download the latest debug build, install it like any APK, then set
-            AxxLauncher as your default home app. Android 7.0 and newer.
+            One debug APK, the current version, and the exact checksum. Grab it,
+            check it, and set AxxLauncher as your default home app.
           </p>
-          <div class="install-actions">
-            <a class="primary-button" href="https://github.com/vvproxyfan/axxlauncher/releases/latest" target="_blank" rel="noreferrer">
-              Download APK <span class="arrow" aria-hidden="true">→</span>
+          <div class="release-actions">
+            <a class="primary-button" data-release-download href="https://github.com/vvproxyfan/axxlauncher/releases/download/v0.2-late/AxxLauncher-v0.2-late-debug.apk">
+              Download APK <span class="arrow" aria-hidden="true">↓</span>
+            </a>
+            <a class="text-button" data-release-notes href="https://github.com/vvproxyfan/axxlauncher/releases/tag/v0.2-late" target="_blank" rel="noreferrer">
+              Release notes
             </a>
             <a class="text-button" href="https://github.com/vvproxyfan/axxlauncher" target="_blank" rel="noreferrer">Build from source</a>
           </div>
-          <p class="fine-print">Debug build. Sideloading required. Back up your current launcher setup first.</p>
+          <p class="fine-print">Debug build. Sideloading required. Back up your current launcher setup first.
+            <a href="https://github.com/vvproxyfan/axxlauncher/releases" target="_blank" rel="noreferrer">All releases</a>
+          </p>
         </div>
-        <ol class="steps reveal">
+
+        <article class="release-card reveal">
+          <div class="release-card-top">
+            <span class="release-badge">Latest debug</span>
+            <span class="release-date" data-release-date>12 Dec 2026</span>
+          </div>
+          <div class="release-version">
+            <span data-release-version>v0.2-late</span>
+            <span class="release-size" data-release-size>9.41 MB APK</span>
+          </div>
+          <p class="release-summary" data-release-summary>First public debug build of AxxLauncher.</p>
+          <ul class="release-list" data-release-list>
+            <li>Minimal default home screen</li>
+            <li>Coded home with HTML, CSS, and JavaScript</li>
+            <li>Local-only Axx API</li>
+            <li>App drawer, gestures, and settings</li>
+            <li>Android 7.0 and newer</li>
+          </ul>
+          <div class="release-hash">
+            <span>SHA-256</span>
+            <code data-release-sha>8ceec5a6c11bde038da91b80da8fdd4604d4b8b0b8812506239bf126365c5eac</code>
+          </div>
+        </article>
+
+        <ol class="steps release-steps reveal">
           <li>
             <span>01</span>
             <div><strong>Download</strong><p>Grab the latest APK from GitHub Releases.</p></div>
@@ -266,7 +327,7 @@
 
     <section class="section faq-section">
       <div class="section-intro reveal">
-        <p class="eyebrow">05 · Questions</p>
+        <p class="eyebrow">06 · Questions</p>
         <h2>Good to know.</h2>
       </div>
       <div class="faq-list">
@@ -307,6 +368,6 @@
     </div>
   </footer>
 
-  <script src="main.js"></script>
+  <script src="main.js?v=20261214"></script>
 </body>
 </html>
