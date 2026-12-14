@@ -57,6 +57,118 @@
     stage.addEventListener("pointercancel", reset);
   }
 
+  const maybach = document.querySelector("[data-maybach]");
+  const maybachFloat = maybach?.querySelector("[data-maybach-float]");
+  const maybachHours = maybach?.querySelector("[data-maybach-hours]");
+  const maybachMinutes = maybach?.querySelector("[data-maybach-minutes]");
+
+  if (maybach) {
+    const updateMaybachClock = () => {
+      const now = new Date();
+      if (maybachHours) {
+        maybachHours.textContent = String(now.getHours()).padStart(2, "0");
+      }
+      if (maybachMinutes) {
+        maybachMinutes.textContent = String(now.getMinutes()).padStart(2, "0");
+      }
+    };
+
+    updateMaybachClock();
+    window.setInterval(updateMaybachClock, 1000);
+
+    const header = document.querySelector(".site-header");
+    const margin = 18;
+    let x = 0;
+    let y = 0;
+    let vx = -42;
+    let vy = 28;
+    let lastFrame = 0;
+
+    const bounds = () => {
+      const top = (header?.getBoundingClientRect().bottom || 0) + 8;
+      return {
+        minX: margin,
+        maxX: Math.max(margin, window.innerWidth - maybach.offsetWidth - margin),
+        minY: Math.max(margin, top),
+        maxY: Math.max(top, window.innerHeight - maybach.offsetHeight - margin),
+      };
+    };
+
+    const place = () => {
+      const tilt = Math.max(-1.2, Math.min(1.2, vx / 38));
+      maybach.style.transform = `translate3d(${x.toFixed(2)}px, ${y.toFixed(2)}px, 0) rotate(${tilt.toFixed(2)}deg)`;
+    };
+
+    const park = () => {
+      const area = bounds();
+      x = area.maxX;
+      y = area.maxY;
+      place();
+      maybach.classList.add("is-ready");
+    };
+
+    if (reduced) {
+      park();
+      window.addEventListener("resize", park);
+    } else {
+      const area = bounds();
+      x = area.maxX - 34;
+      y = area.minY + 24;
+
+      window.addEventListener("resize", () => {
+        const next = bounds();
+        x = Math.min(Math.max(x, next.minX), next.maxX);
+        y = Math.min(Math.max(y, next.minY), next.maxY);
+        place();
+      });
+
+      const step = (time) => {
+        if (!lastFrame) lastFrame = time;
+        const delta = Math.min((time - lastFrame) / 1000, 0.05);
+        lastFrame = time;
+
+        x += vx * delta;
+        y += vy * delta;
+
+        const next = bounds();
+        let bounced = false;
+
+        if (x <= next.minX) {
+          x = next.minX;
+          vx = Math.abs(vx);
+          bounced = true;
+        } else if (x >= next.maxX) {
+          x = next.maxX;
+          vx = -Math.abs(vx);
+          bounced = true;
+        }
+
+        if (y <= next.minY) {
+          y = next.minY;
+          vy = Math.abs(vy);
+          bounced = true;
+        } else if (y >= next.maxY) {
+          y = next.maxY;
+          vy = -Math.abs(vy);
+          bounced = true;
+        }
+
+        if (bounced && maybachFloat) {
+          maybachFloat.classList.remove("is-boing");
+          void maybachFloat.offsetWidth;
+          maybachFloat.classList.add("is-boing");
+        }
+
+        place();
+        requestAnimationFrame(step);
+      };
+
+      place();
+      maybach.classList.add("is-ready");
+      requestAnimationFrame(step);
+    }
+  }
+
   const HOME_BASE = "https://vvproxyfan.github.io/axxlauncher-homes/";
   const homesGrid = document.getElementById("homes-grid");
   const homesCount = document.querySelector("[data-homes-count]");
